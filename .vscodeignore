@@ -35,6 +35,7 @@ bunfig.toml
 .opencode/**
 
 # AI agent configs (not part of the extension runtime)
+.agents/
 .code-review-graph/
 .mcp.json
 CLAUDE.md
