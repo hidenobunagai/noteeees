@@ -414,6 +414,47 @@ suite("Shared Note Filename Test Suite", () => {
     });
   });
 
+  test("stripDatePrefix does not strip dates that do not exist", () => {
+    for (const name of [
+      "2026-02-30_Topic",
+      "2026-02-29_Topic",
+      "2026-04-31_Topic",
+      "2026-13-11_Topic",
+      "2026-00-11_Topic",
+      "2026-02-00_Topic",
+      "2026_02_30_Topic",
+    ]) {
+      assert.deepStrictEqual(stripDatePrefix(name), { title: name, datePrefix: "" });
+    }
+    // A leap day is a real date and still strips.
+    assert.deepStrictEqual(stripDatePrefix("2024-02-29_Topic"), {
+      title: "Topic",
+      datePrefix: "2024-02-29",
+    });
+  });
+
+  test("stripDatePrefix does not strip times that do not exist", () => {
+    for (const name of [
+      "2026-02-11_24-00_Topic",
+      "2026-02-11_25-40_Topic",
+      "2026-02-11_15-60_Topic",
+      "2026-02-11_15-40-60_Topic",
+      "2026-02-30_15-40_Topic",
+    ]) {
+      assert.deepStrictEqual(stripDatePrefix(name), { title: name, datePrefix: "" });
+    }
+    // Boundary times are real and still strip.
+    assert.deepStrictEqual(stripDatePrefix("2026-02-11_00-00_Topic"), {
+      title: "Topic",
+      datePrefix: "2026-02-11_00-00",
+    });
+    assert.deepStrictEqual(stripDatePrefix("2026-02-11_23-59-59_Topic"), {
+      title: "Topic",
+      datePrefix: "2026-02-11_23-59-59",
+    });
+    assert.strictEqual(stripDatePrefixTitle("2026-02-30_Topic"), "2026-02-30_Topic");
+  });
+
   test("stripDatePrefixTitle returns only the title", () => {
     assert.strictEqual(stripDatePrefixTitle("2026-02-11_Meeting notes"), "Meeting notes");
     assert.strictEqual(stripDatePrefixTitle("Plain Note"), "Plain Note");
