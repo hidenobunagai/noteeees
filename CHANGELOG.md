@@ -4,6 +4,12 @@ All notable changes to the "notes" extension will be documented in this file.
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
+## [0.17.6] - 2026-12-03
+
+### Fixed
+
+- **Note filenames**: A leading date/datetime prefix is now stripped from a note title only when it names a real calendar date and, when a time part is present, a real time of day. Names such as `2026-02-30_Topic` or `2026-02-11_25-99_Topic` keep their full name in the sidebar and wiki-link titles instead of losing the bogus prefix.
+
 ## [0.17.5] - 2026-10-15
 
 A bug-fix release for the Moments panel and note tags, plus a README demo.
