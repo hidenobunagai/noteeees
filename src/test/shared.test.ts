@@ -183,6 +183,27 @@ suite("Shared Path Safety Test Suite", () => {
     assert.strictEqual(isValidSubfolderName("議事録/2026"), true);
   });
 
+  test("isValidSubfolderName rejects Windows reserved names and trailing dots/spaces", () => {
+    // Reserved device names are rejected in any segment, in any case,
+    // with or without an extension-like suffix
+    assert.strictEqual(isValidSubfolderName("CON"), false);
+    assert.strictEqual(isValidSubfolderName("con"), false);
+    assert.strictEqual(isValidSubfolderName("a/NUL"), false);
+    assert.strictEqual(isValidSubfolderName("COM1"), false);
+    assert.strictEqual(isValidSubfolderName("lpt9"), false);
+    assert.strictEqual(isValidSubfolderName("aux.txt"), false);
+
+    // Names merely starting with a reserved word are fine
+    assert.strictEqual(isValidSubfolderName("console"), true);
+    assert.strictEqual(isValidSubfolderName("COM10"), true);
+    assert.strictEqual(isValidSubfolderName("null"), true);
+
+    // Windows strips trailing dots and spaces from a segment
+    assert.strictEqual(isValidSubfolderName("name."), false);
+    assert.strictEqual(isValidSubfolderName("a /b"), false);
+    assert.strictEqual(isValidSubfolderName("a/b."), false);
+  });
+
   test("sanitizeSubfolderName sanitizes valid values and applies fallback", () => {
     const fallback = "default";
 
