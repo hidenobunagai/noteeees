@@ -30,7 +30,32 @@ export function isValidSubfolderName(value: string): boolean {
   if (segments.some((seg) => seg === ".." || seg === "." || seg.length === 0)) {
     return false;
   }
+  // Windows reserves device names (CON, NUL, COM1, ...) in every directory and
+  // strips trailing dots and spaces from each segment, so a segment doing
+  // either cannot name the same folder on Windows and POSIX.
+  if (segments.some((seg) => !isPortableSegment(seg))) {
+    return false;
+  }
   return true;
+}
+
+const WINDOWS_RESERVED_NAMES: ReadonlySet<string> = new Set([
+  "CON",
+  "PRN",
+  "AUX",
+  "NUL",
+  ...Array.from({ length: 9 }, (_, i) => `COM${i + 1}`),
+  ...Array.from({ length: 9 }, (_, i) => `LPT${i + 1}`),
+]);
+
+function isPortableSegment(segment: string): boolean {
+  if (segment.endsWith(".") || segment.endsWith(" ")) {
+    return false;
+  }
+  // The reservation applies to the part before the first dot ("CON.txt"
+  // still names the console device on Windows).
+  const base = segment.split(".", 1)[0].toUpperCase();
+  return !WINDOWS_RESERVED_NAMES.has(base);
 }
 
 export function sanitizeSubfolderName(value: string, fallback: string): string {
