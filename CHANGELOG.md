@@ -4,6 +4,12 @@ All notable changes to the "notes" extension will be documented in this file.
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
+## [0.17.7] - 2026-12-08
+
+### Fixed
+
+- **Subfolder names**: A configured subfolder name is now also rejected when a segment is a Windows reserved device name (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9, including forms such as `CON.txt`) or ends with a dot or a space, which Windows strips. Such names passed validation before but could not name the same folder on Windows.
+
 ## [0.17.6] - 2026-12-03
 
 ### Fixed
